@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+# Ecoute sur toutes les interfaces (par défaut Ubuntu n'écoute qu'en local)
+agentAddress udp:161
+sysLocation SAE502 - {{ inventory_hostname }}
+sysContact admin@sae502.local
+
+# SNMPv3 uniquement : pas de communauté v1/v2c
+createUser {{ snmp_user }} SHA "{{ snmp_auth_pass }}" AES "{{ snmp_priv_pass }}"
+rouser {{ snmp_user }} priv

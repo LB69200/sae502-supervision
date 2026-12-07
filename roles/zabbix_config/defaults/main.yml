@@ -1,0 +1,28 @@
+---
+# L'API est appelée en direct sur le réseau interne (pas via le proxy),
+# pour ne pas dépendre de 05_proxy.yml.
+zabbix_api_url: "http://{{ zabbix_server_ip }}/zabbix/api_jsonrpc.php"
+zabbix_default_admin_password: zabbix   # mot de passe d'usine, remplacé au 1er passage
+
+# Eléments supervisés sur chaque routeur
+zabbix_router_items:
+  - name: Ping ICMP
+    key_: icmpping
+    type: 3            # vérification simple (faite par le serveur Zabbix)
+    value_type: 3
+    delay: "{{ zabbix_ping_interval }}"
+  - name: Uptime SNMP
+    key_: snmp.uptime
+    type: 20           # agent SNMP
+    snmp_oid: 1.3.6.1.2.1.1.3.0
+    value_type: 3
+    delay: "{{ zabbix_snmp_interval }}"
+
+# Alertes (__HOST__ est remplacé par le nom du routeur)
+zabbix_router_triggers:
+  - description: "{HOST.NAME} injoignable (ping)"
+    expression: "max(/__HOST__/icmpping,#3)=0"
+    priority: 4        # haute
+  - description: "{HOST.NAME} : plus de données SNMP"
+    expression: "nodata(/__HOST__/snmp.uptime,90s)=1"
+    priority: 3        # moyenne

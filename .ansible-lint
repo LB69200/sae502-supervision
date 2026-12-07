@@ -1,0 +1,7 @@
+---
+# Règles de nommage ignorées (préfixes de variables), le reste est vérifié
+skip_list:
+  - var-naming[no-role-prefix]
+  - name[template]
+exclude_paths:
+  - group_vars/all/vault.yml

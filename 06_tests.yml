@@ -1,0 +1,57 @@
+---
+# Tests de bout en bout : aucun test ne modifie l'infrastructure (changed_when: false).
+
+- name: Test 1 - OSPF établi entre les deux routeurs
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Lire le voisinage OSPF
+      ansible.builtin.command: vtysh -c "show ip ospf neighbor"
+      register: ospf_neighbors
+      changed_when: false
+
+    - name: Vérifier qu'un voisin est en état Full
+      ansible.builtin.assert:
+        that: "'Full' in ospf_neighbors.stdout"
+        fail_msg: "Pas de voisin OSPF Full sur {{ inventory_hostname }}"
+        success_msg: "OSPF OK sur {{ inventory_hostname }}"
+
+    - name: Pinger la loopback de l'autre routeur (route apprise par OSPF)
+      ansible.builtin.command: >-
+        ping -c 2 -W 2 {{ hostvars[item].loopback_ip | split('/') | first }}
+      loop: "{{ groups['routeurs'] | difference([inventory_hostname]) }}"
+      changed_when: false
+
+- name: Test 2 - Zabbix interroge les routeurs en SNMPv3
+  hosts: zabbix
+  gather_facts: false
+  tasks:
+    - name: Vérifier que le serveur Zabbix tourne
+      ansible.builtin.command: pgrep -x zabbix_server
+      changed_when: false
+
+    - name: Lire sysUpTime de chaque routeur (authPriv SHA/AES)
+      ansible.builtin.command: >-
+        snmpget -v3 -l authPriv -u {{ snmp_user }}
+        -a SHA -A {{ snmp_auth_pass }} -x AES -X {{ snmp_priv_pass }}
+        {{ hostvars[item].ansible_host }} 1.3.6.1.2.1.1.3.0
+      loop: "{{ groups['routeurs'] }}"
+      changed_when: false
+      no_log: true   # la commande contient les mots de passe SNMP
+
+- name: Test 3 - Accès web par le proxy
+  hosts: manager
+  become: false
+  gather_facts: false
+  tasks:
+    - name: Le port 80 redirige vers HTTPS
+      ansible.builtin.uri:
+        url: "http://{{ hostvars['CT-proxy'].ansible_host }}/"
+        follow_redirects: none
+        status_code: 301
+
+    - name: La page de connexion Zabbix répond en HTTPS
+      ansible.builtin.uri:
+        url: "https://{{ hostvars['CT-proxy'].ansible_host }}/zabbix/index.php"
+        validate_certs: false   # certificat auto-signé
+        status_code: 200

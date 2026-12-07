@@ -1,0 +1,9 @@
+---
+common_packages:
+  - python3
+  - sudo
+  - acl            # nécessaire pour "become_user" vers un compte non root (postgres)
+  - procps         # pgrep, utilisé pour savoir si un service tourne (pas de systemd)
+  - iproute2
+  - iputils-ping
+  - ca-certificates

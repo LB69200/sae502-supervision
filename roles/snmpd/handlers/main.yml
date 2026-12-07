@@ -1,0 +1,6 @@
+---
+- name: Redémarrer snmpd
+  ansible.builtin.service:
+    name: snmpd
+    state: restarted
+    use: service

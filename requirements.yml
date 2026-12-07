@@ -1,0 +1,6 @@
+---
+# Collections utilisées (déjà incluses dans le paquet pip "ansible" installé par create_containers.sh)
+collections:
+  - name: ansible.posix         # authorized_key
+  - name: community.postgresql  # utilisateur, base et pg_hba PostgreSQL
+  - name: community.crypto      # clé privée, CSR et certificat du proxy

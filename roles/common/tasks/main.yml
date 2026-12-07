@@ -1,0 +1,28 @@
+---
+- name: Installer les paquets de base
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Créer le compte d'administration Ansible
+  ansible.builtin.user:
+    name: "{{ ansible_admin_user }}"
+    shell: /bin/bash
+    create_home: true
+
+- name: Autoriser ce compte à utiliser sudo sans mot de passe
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/{{ ansible_admin_user }}"
+    content: "{{ ansible_admin_user }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: visudo -cf %s
+
+- name: Déposer la clé publique du manager
+  ansible.posix.authorized_key:
+    user: "{{ ansible_admin_user }}"
+    key: "{{ lookup('ansible.builtin.file', ansible_admin_pubkey) }}"
+    state: present

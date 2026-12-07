@@ -1,0 +1,9 @@
+# Ne jamais versionner le mot de passe du Vault ni des clés
+.vault_pass
+*.key
+*.pem
+id_ed25519*
+# Fichiers temporaires
+*.retry
+__pycache__/
+.venv/

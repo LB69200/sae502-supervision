@@ -1,0 +1,4 @@
+---
+# IP sur lan_sites (10.10.10.1) fixée par create_containers.sh
+router_id: 1.1.1.1
+loopback_ip: 1.1.1.1/32

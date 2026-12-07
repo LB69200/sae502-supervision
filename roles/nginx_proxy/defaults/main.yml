@@ -1,0 +1,7 @@
+---
+proxy_ssl_dir: /etc/nginx/ssl
+proxy_cert_file: "{{ proxy_ssl_dir }}/sae502.crt"
+proxy_key_file: "{{ proxy_ssl_dir }}/sae502.key"
+proxy_csr_file: "{{ proxy_ssl_dir }}/sae502.csr"
+# Service publié derrière le proxy
+proxy_backend: "http://{{ zabbix_server_ip }}"

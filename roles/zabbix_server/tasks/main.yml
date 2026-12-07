@@ -1,0 +1,54 @@
+---
+- name: Installer le serveur Zabbix et les outils de test
+  ansible.builtin.apt:
+    name:
+      - zabbix-server-pgsql
+      - postgresql-client   # pour importer le schéma
+      - snmp                # snmpget, utilisé par 06_tests
+      - fping               # vérifications ICMP de Zabbix
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Tester la connexion à la base et la présence du schéma
+  ansible.builtin.command: >-
+    psql -h {{ zabbix_db_host }} -U {{ zabbix_db_user }} -d {{ zabbix_db_name }}
+    -tAc "SELECT to_regclass('public.users')"
+  environment:
+    PGPASSWORD: "{{ zabbix_db_password }}"
+  register: zabbix_schema
+  changed_when: false
+  no_log: true
+
+# Import une seule fois : si la table "users" existe déjà, on ne refait rien (idempotence)
+- name: Importer le schéma Zabbix dans PostgreSQL
+  ansible.builtin.shell: |
+    set -o pipefail
+    for f in schema images data; do
+      zcat {{ zabbix_sql_dir }}/$f.sql.gz | psql -q -v ON_ERROR_STOP=1 \
+        -h {{ zabbix_db_host }} -U {{ zabbix_db_user }} -d {{ zabbix_db_name }}
+    done
+  args:
+    executable: /bin/bash
+  environment:
+    PGPASSWORD: "{{ zabbix_db_password }}"
+  when: zabbix_schema.stdout != 'users'
+  changed_when: true
+  no_log: true
+
+- name: Configurer zabbix_server.conf
+  ansible.builtin.lineinfile:
+    path: "{{ zabbix_server_conf_file }}"
+    regexp: '^#?\s*{{ item.key }}='
+    line: "{{ item.key }}={{ item.value }}"
+  loop: "{{ zabbix_server_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true   # DBPassword ne doit pas apparaître dans la sortie
+  notify: Redémarrer le serveur Zabbix
+
+- name: Démarrer le serveur Zabbix
+  ansible.builtin.service:
+    name: zabbix-server
+    state: started
+    use: service

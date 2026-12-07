@@ -1,0 +1,5 @@
+---
+# Variables communes aux deux routeurs (rôle frr)
+ospf_area: 0
+ospf_networks:
+  - 10.10.10.0/29

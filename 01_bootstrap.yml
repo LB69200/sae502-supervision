@@ -1,0 +1,9 @@
+---
+# Seul playbook lancé en root : il crée le compte user-ansible
+# que tous les autres playbooks utilisent ensuite (avec sudo).
+- name: Préparer les conteneurs pour Ansible
+  hosts: all:!manager
+  remote_user: root
+  become: false
+  roles:
+    - common

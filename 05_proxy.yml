@@ -1,0 +1,5 @@
+---
+- name: Publier Zabbix en HTTPS
+  hosts: proxy
+  roles:
+    - nginx_proxy

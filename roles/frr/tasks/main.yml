@@ -1,0 +1,35 @@
+---
+- name: Installer FRRouting
+  ansible.builtin.apt:
+    name: frr
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Activer le démon OSPF
+  ansible.builtin.lineinfile:
+    path: /etc/frr/daemons
+    regexp: "^ospfd="
+    line: "ospfd=yes"
+  notify: Redémarrer FRR
+
+- name: Déployer la configuration du routeur
+  ansible.builtin.template:
+    src: frr.conf.j2
+    dest: /etc/frr/frr.conf
+    owner: frr
+    group: frr
+    mode: "0640"
+  notify: Redémarrer FRR
+
+# Pas de systemd dans les conteneurs : on regarde si ospfd tourne
+- name: Vérifier si FRR tourne
+  ansible.builtin.command: pgrep -x ospfd
+  register: frr_running
+  changed_when: false
+  failed_when: false
+
+- name: Démarrer FRR
+  ansible.builtin.command: /usr/lib/frr/frrinit.sh start
+  when: frr_running.rc != 0
+  changed_when: true

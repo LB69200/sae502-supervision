@@ -1,0 +1,4 @@
+---
+- name: Redémarrer FRR
+  ansible.builtin.command: /usr/lib/frr/frrinit.sh restart
+  changed_when: true

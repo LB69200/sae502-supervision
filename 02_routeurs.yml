@@ -1,0 +1,6 @@
+---
+- name: Configurer les routeurs simulés
+  hosts: routeurs
+  roles:
+    - frr
+    - snmpd

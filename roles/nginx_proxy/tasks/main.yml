@@ -1,0 +1,70 @@
+---
+- name: Installer nginx et la bibliothèque de certificats
+  ansible.builtin.apt:
+    name:
+      - nginx
+      - python3-cryptography   # requise par community.crypto
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Créer le dossier des certificats
+  ansible.builtin.file:
+    path: "{{ proxy_ssl_dir }}"
+    state: directory
+    mode: "0750"
+
+# ---------- Certificat auto-signé (généré une seule fois) ----------
+- name: Générer la clé privée
+  community.crypto.openssl_privatekey:
+    path: "{{ proxy_key_file }}"
+    mode: "0600"
+
+- name: Générer la demande de certificat (CSR)
+  community.crypto.openssl_csr:
+    path: "{{ proxy_csr_file }}"
+    privatekey_path: "{{ proxy_key_file }}"
+    common_name: "{{ proxy_server_name }}"
+    subject_alt_name:
+      - "DNS:{{ proxy_server_name }}"
+      - "IP:{{ ansible_host }}"
+
+- name: Signer le certificat
+  community.crypto.x509_certificate:
+    path: "{{ proxy_cert_file }}"
+    csr_path: "{{ proxy_csr_file }}"
+    privatekey_path: "{{ proxy_key_file }}"
+    provider: selfsigned
+    selfsigned_not_after: "+{{ proxy_cert_days }}d"
+  notify: Recharger nginx
+
+# ---------- Configuration nginx ----------
+- name: Déployer le site reverse proxy
+  ansible.builtin.template:
+    src: sae502.conf.j2
+    dest: /etc/nginx/sites-available/sae502.conf
+    mode: "0644"
+  notify: Recharger nginx
+
+- name: Activer le site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/sae502.conf
+    dest: /etc/nginx/sites-enabled/sae502.conf
+    state: link
+  notify: Recharger nginx
+
+- name: Désactiver le site par défaut
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Recharger nginx
+
+- name: Vérifier la syntaxe nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Démarrer nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    use: service

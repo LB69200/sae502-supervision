@@ -1,0 +1,8 @@
+---
+# Les appels à l'API partent du manager : pas besoin de sudo.
+- name: Configurer la supervision via l'API Zabbix
+  hosts: manager
+  become: false
+  gather_facts: false
+  roles:
+    - zabbix_config
