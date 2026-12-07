@@ -93,7 +93,7 @@ Une VM Ubuntu 26.04 avec Docker. Six conteneurs `ubuntu:26.04`, deux réseaux br
 Pré-requis sur la VM : Docker, accès Internet (paquets Ubuntu et PyPI).
 
 ```bash
-git clone <url-du-depot> sae502-supervision
+git clone https://github.com/LB69200/sae502-supervision.git
 cd sae502-supervision
 ./create_containers.sh
 docker exec -it CT-manager bash
@@ -104,7 +104,7 @@ Le mot de passe du Vault est communiqué à part (il n'est jamais versionné).
 
 Lancer un seul composant : `ansible-playbook 02_routeurs.yml --ask-vault-pass`
 
-Accès web : `https://<IP de la VM>/zabbix` (compte `Admin`, mot de passe stocké dans le Vault).
+Accès web : `https://192.168.119.17/zabbix` (compte `Admin`, mot de passe stocké dans le Vault).
 
 **Après un redémarrage de la VM** (pas de systemd dans les conteneurs) :
 `./create_containers.sh` relance les conteneurs et SSH, puis `site.yml` relance les services.
