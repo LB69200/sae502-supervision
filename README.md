@@ -60,6 +60,28 @@ Une VM Ubuntu 26.04 avec Docker. Six conteneurs `ubuntu:26.04`, deux réseaux br
  CT-manager ──SSH 22 (clé ed25519, user-ansible)──▶ tous les conteneurs
 ```
 
+### Volumes
+
+- Le dépôt (sur la VM) est monté en volume dans CT-manager sur `/sae502` : une modification sur la VM est vue tout de suite par Ansible.
+- Pas de volume pour les autres conteneurs (limite : les données de la base seront perdues si le conteneur est supprimé).
+
+### Flux et ports
+
+| Source | Destination | Port | Usage | État |
+|--------|-------------|------|-------|------|
+| CT-manager | tous les conteneurs | TCP 22 (SSH) | Ansible, clé ed25519, compte user-ansible | Fait |
+| CT-r1 | CT-r2 | OSPF (protocole IP 89) | Échange des routes (loopbacks) | Fait |
+| CT-zabbix | CT-r1 / CT-r2 | UDP 161 (SNMPv3) + ICMP | Collecte chiffrée + ping | À venir |
+| CT-zabbix | CT-db | TCP 5432 | Base Zabbix (seule l'IP de Zabbix autorisée) | À venir |
+| CT-manager | CT-zabbix | TCP 80 | API Zabbix (configuration automatique) | À venir |
+| Navigateur | VM → CT-proxy | TCP 443 (80 redirigé) | Interface web Zabbix en HTTPS, seuls ports publiés | À venir |
+
+### Dépendances
+
+- Routeurs avant la supervision : il faut quelque chose à surveiller.
+- CT-db avant Zabbix : sans base, Zabbix ne démarre pas.
+- Proxy en dernier : s'il tombe, la supervision continue, seul l'accès web est perdu.
+
 ## 4. Arborescence
 
 ```
