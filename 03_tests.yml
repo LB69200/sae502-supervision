@@ -1,0 +1,27 @@
+---
+# Tests : aucun test ne modifie l'infrastructure (changed_when: false).
+
+- name: Test - OSPF établi entre les deux routeurs
+  hosts: routeurs
+  gather_facts: false
+  tasks:
+    - name: Lire le voisinage OSPF
+      ansible.builtin.command: vtysh -c "show ip ospf neighbor"
+      register: ospf_neighbors
+      changed_when: false
+
+    - name: Vérifier qu'un voisin est en état Full
+      ansible.builtin.assert:
+        that: "'Full' in ospf_neighbors.stdout"
+        fail_msg: "Pas de voisin OSPF Full sur {{ inventory_hostname }}"
+        success_msg: "OSPF OK sur {{ inventory_hostname }}"
+
+    - name: Pinger la loopback de l'autre routeur (route apprise par OSPF)
+      ansible.builtin.command: >-
+        ping -c 2 -W 2 {{ hostvars[item].loopback_ip | split('/') | first }}
+      loop: "{{ groups['routeurs'] | difference([inventory_hostname]) }}"
+      changed_when: false
+
+    - name: Vérifier que snmpd tourne
+      ansible.builtin.command: pgrep -x snmpd
+      changed_when: false

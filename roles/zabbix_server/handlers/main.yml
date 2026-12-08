@@ -1,6 +1,0 @@
----
-- name: Redémarrer le serveur Zabbix
-  ansible.builtin.service:
-    name: zabbix-server
-    state: restarted
-    use: service

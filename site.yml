@@ -1,20 +1,13 @@
 ---
-# Déploiement complet, dans l'ordre des dépendances :
+# Déploiement, dans l'ordre des dépendances :
 #   ansible-playbook site.yml --ask-vault-pass
+# Etat au 8 décembre : bootstrap + routeurs + tests.
+# La partie supervision (PostgreSQL, Zabbix, proxy) est en cours sur la branche dev.
 - name: 01 - Bootstrap des conteneurs
   ansible.builtin.import_playbook: 01_bootstrap.yml
 
 - name: 02 - Routeurs (OSPF + SNMPv3)
   ansible.builtin.import_playbook: 02_routeurs.yml
 
-- name: 03 - Supervision (PostgreSQL + Zabbix)
-  ansible.builtin.import_playbook: 03_supervision.yml
-
-- name: 04 - Configuration Zabbix via l'API
-  ansible.builtin.import_playbook: 04_config_zabbix.yml
-
-- name: 05 - Reverse proxy HTTPS
-  ansible.builtin.import_playbook: 05_proxy.yml
-
-- name: 06 - Tests de bon fonctionnement
-  ansible.builtin.import_playbook: 06_tests.yml
+- name: 03 - Tests de bon fonctionnement
+  ansible.builtin.import_playbook: 03_tests.yml
