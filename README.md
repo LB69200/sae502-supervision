@@ -2,8 +2,8 @@
 
 **Auteur :** Lucas Del Cerro – BUT R&T 3e année, IUT de Roanne
 
-> **État au 8 décembre (présentation intermédiaire)** : l'infrastructure, la préparation des machines et les deux routeurs sont déployés par Ansible et testés.
-> La partie supervision (base de données, Zabbix, proxy HTTPS) est en cours sur la branche `dev`, pour la démonstration du 14 décembre.
+> **État au 15 décembre** : le projet complet est déployé par Ansible et testé sur la VM : routeurs OSPF + SNMPv3, base PostgreSQL, Zabbix configuré automatiquement, proxy HTTPS.
+> Un 2e lancement donne `changed=0` partout (idempotence vérifiée), et une coupure de routeur déclenche bien une alerte dans Zabbix en ~30 s.
 
 ---
 
@@ -22,7 +22,7 @@
 
 | | Aujourd'hui | À terme (démo du 14/12) |
 |---|---|---|
-| Ce que fait le projet | Crée 2 routeurs qui s'échangent leurs routes (OSPF) et qu'on peut interroger de façon sécurisée (SNMPv3) | En plus : Zabbix surveille les routeurs et affiche une alerte si l'un tombe, consultable en HTTPS dans un navigateur |
+| Ce que fait le projet | Crée 2 routeurs qui s'échangent leurs routes (OSPF) et qu'on peut interroger de façon sécurisée (SNMPv3) | En plus : Zabbix surveille les routeurs et affiche une alerte si l'un tombe, consultable en HTTPS dans un navigateur ✅ fait |
 
 ---
 
@@ -36,11 +36,11 @@
 | ✅ | Préparation des machines : compte d'administration dédié, sudo, clé SSH | Fait |
 | ✅ | Routage OSPF entre les deux routeurs | Fait |
 | ✅ | SNMPv3 sécurisé sur les routeurs | Fait |
-| ✅ | Tests automatiques (routeurs voisins, ping entre sites, SNMP actif) | Fait |
-| 🔜 | Base de données PostgreSQL | D'ici le 14/12 (branche `dev`) |
-| 🔜 | Serveur et interface web Zabbix | D'ici le 14/12 (branche `dev`) |
-| 🔜 | Configuration automatique de Zabbix : routeurs, mesures, alertes | D'ici le 14/12 (branche `dev`) |
-| 🔜 | Proxy HTTPS (porte d'entrée sécurisée) | D'ici le 14/12 (branche `dev`) |
+| ✅ | Tests automatiques (OSPF, ping entre sites, SNMPv3 depuis Zabbix, page HTTPS) | Fait |
+| ✅ | Base de données PostgreSQL | Fait |
+| ✅ | Serveur et interface web Zabbix | Fait |
+| ✅ | Configuration automatique de Zabbix : routeurs, mesures, alertes | Fait |
+| ✅ | Proxy HTTPS (porte d'entrée sécurisée) | Fait |
 | ❌ | Alertes envoyées par mail | Voulu, non réalisé |
 | ❌ | Bloquer le compte root en SSH après l'installation | Voulu, non réalisé |
 | ❌ | Sauvegarde automatique des configurations des routeurs (Oxidized) | Abandonné (temps) |
@@ -57,9 +57,9 @@
 | CT-manager | 172.20.0.10  |              | Le chef : contient Ansible et pilote tous les autres | Fait |
 | CT-r1      | 172.20.0.101 | 10.10.10.1   | Routeur du site 1 : FRR (OSPF) + SNMPv3 | Fait |
 | CT-r2      | 172.20.0.102 | 10.10.10.2   | Routeur du site 2 : FRR (OSPF) + SNMPv3 | Fait |
-| CT-db      | 172.20.0.20  |              | Base de données de Zabbix (PostgreSQL) | À venir |
-| CT-zabbix  | 172.20.0.21  |              | Outil de supervision + son interface web | À venir |
-| CT-proxy   | 172.20.0.50  |              | Porte d'entrée HTTPS, **seul conteneur accessible de l'extérieur** | À venir |
+| CT-db      | 172.20.0.20  |              | Base de données de Zabbix (PostgreSQL) | Fait |
+| CT-zabbix  | 172.20.0.21  |              | Outil de supervision + son interface web | Fait |
+| CT-proxy   | 172.20.0.50  |              | Porte d'entrée HTTPS, **seul conteneur accessible de l'extérieur** | Fait |
 
 ### Réseaux
 
@@ -78,7 +78,7 @@ Deux réseaux séparés, comme en entreprise (on sépare la gestion du trafic en
 ### Schéma
 
 ```
- Admin (navigateur) ──HTTPS 443──▶ CT-proxy ──▶ CT-zabbix ──5432──▶ CT-db     (à venir)
+ Admin (navigateur) ──HTTPS 443──▶ CT-proxy ──▶ CT-zabbix ──5432──▶ CT-db
                                                    │
                                          SNMPv3 (UDP 161) + ping
                                                    ▼
@@ -103,10 +103,10 @@ Deux réseaux séparés, comme en entreprise (on sépare la gestion du trafic en
 |----|------|------|----------------|------|
 | CT-manager | tous les conteneurs | TCP 22 (SSH) | Ansible configure les machines, avec une clé | Fait |
 | CT-r1 | CT-r2 | OSPF (protocole IP n°89, pas de port) | Les routeurs s'échangent leurs routes | Fait |
-| CT-zabbix | CT-r1 / CT-r2 | UDP 161 (SNMPv3) + ping | Zabbix demande leur état aux routeurs | À venir |
-| CT-zabbix | CT-db | TCP 5432 | Zabbix range ses données (seule son IP est autorisée) | À venir |
-| CT-manager | CT-zabbix | TCP 80 | Ansible configure Zabbix automatiquement (API) | À venir |
-| Navigateur | VM → CT-proxy | TCP 443 (le 80 redirige vers 443) | Interface web de Zabbix, **seuls ports ouverts vers l'extérieur** | À venir |
+| CT-zabbix | CT-r1 / CT-r2 | UDP 161 (SNMPv3) + ping | Zabbix demande leur état aux routeurs | Fait |
+| CT-zabbix | CT-db | TCP 5432 | Zabbix range ses données (seule son IP est autorisée) | Fait |
+| CT-manager | CT-zabbix | TCP 80 | Ansible configure Zabbix automatiquement (API) | Fait |
+| Navigateur | VM → CT-proxy | TCP 443 (le 80 redirige vers 443) | Interface web de Zabbix, **seuls ports ouverts vers l'extérieur** | Fait |
 
 ### Dépendances (ordre obligatoire)
 
@@ -146,7 +146,15 @@ site.yml                       → le chef d'orchestre : lance les étapes dans 
  ├── 02_routeurs.yml           → étape 2 : configurer les routeurs
  │     ├── rôle frr
  │     └── rôle snmpd
- └── 03_tests.yml              → étape 3 : vérifier que tout marche
+ ├── 03_supervision.yml        → étape 3 : base puis Zabbix
+ │     ├── rôle postgresql
+ │     ├── rôle zabbix_server
+ │     └── rôle zabbix_web
+ ├── 04_config_zabbix.yml      → étape 4 : dire à Zabbix quoi surveiller (API)
+ │     └── rôle zabbix_config
+ ├── 05_proxy.yml              → étape 5 : porte d'entrée HTTPS
+ │     └── rôle nginx_proxy
+ └── 06_tests.yml              → étape 6 : vérifier que tout marche
 ```
 
 **Un playbook = une étape. Un rôle = un service.** Si une étape plante, on sait laquelle et on la relance seule.
@@ -174,8 +182,10 @@ CT-r2 ansible_host=172.20.0.102
 |-------|-----------------|----------------------|
 | **01 – Bootstrap** | Crée sur chaque machine un compte d'administration dédié (`user-ansible`), lui donne les droits sudo et dépose la clé SSH du chef | **Seule étape faite en root.** Ensuite tout passe par ce compte (principe du moindre privilège) |
 | **02 – Routeurs** | Installe FRR, active OSPF, génère la configuration de chaque routeur, installe SNMPv3 | Il faut le réseau avant de le surveiller |
-| **03 – Tests** | Vérifie que les routeurs sont voisins OSPF, qu'ils se joignent entre sites et que SNMP tourne | En dernier, pour prouver que tout fonctionne |
-| *À venir* | Base → Zabbix → configuration de Zabbix → proxy | Dans l'ordre des dépendances (§3) |
+| **03 – Supervision** | Installe PostgreSQL (accès réservé à Zabbix), crée la base, importe le schéma Zabbix une seule fois, installe le serveur Zabbix et son interface web | La base d'abord : sans elle, Zabbix ne démarre pas |
+| **04 – Config Zabbix** | Par l'API de Zabbix : remplace le mot de passe d'usine, crée le groupe, ajoute les 2 routeurs (SNMPv3), le ping, l'uptime et les 2 alertes | Zabbix doit tourner pour recevoir ses ordres |
+| **05 – Proxy** | Génère un certificat, configure nginx en HTTPS devant Zabbix, redirige le port 80 | En dernier : ce n'est qu'une porte d'entrée |
+| **06 – Tests** | Vérifie OSPF, le ping entre sites, SNMPv3 depuis Zabbix, la redirection HTTP→HTTPS et la page Zabbix | Pour prouver que tout fonctionne de bout en bout |
 
 ### Les rôles
 
@@ -184,6 +194,11 @@ CT-r2 ansible_host=172.20.0.102
 | **common** | La base de chaque machine : paquets essentiels, compte `user-ansible`, sudo, clé SSH |
 | **frr** | Installe le routeur, active OSPF, écrit la config à partir d'un **modèle** rempli avec les variables du routeur, redémarre seulement si la config change |
 | **snmpd** | Installe SNMP, crée l'utilisateur SNMPv3 chiffré en **lecture seule**, démarre le service |
+| **postgresql** | Installe la base, n'autorise que l'IP de Zabbix, crée l'utilisateur et la base (UTF-8) |
+| **zabbix_server** | Installe Zabbix, importe son schéma **une seule fois**, le relie à la base, le démarre |
+| **zabbix_web** | Installe l'interface web (Apache + PHP), la relie à la base, langue et réglages PHP |
+| **zabbix_config** | Pilote l'API de Zabbix : mot de passe Admin, groupe, routeurs, ping, SNMP, alertes. Toujours un `get` avant un `create` (idempotence) |
+| **nginx_proxy** | Certificat auto-signé, HTTPS, redirection du port 80 |
 
 Un rôle est une **brique réutilisable** : pour ajouter un 3e site, on réutilise les mêmes rôles en changeant seulement les variables.
 
@@ -216,10 +231,10 @@ router ospf
 
 ### Ansible Vault : les mots de passe chiffrés
 
-- Le fichier `group_vars/all/vault.yml` est **chiffré en AES256**. Il contient les **2 mots de passe SNMPv3** (authentification et chiffrement).
+- Le fichier `group_vars/all/vault.yml` est **chiffré en AES256**. Il contient **4 secrets** : le mot de passe de la base, celui du compte Admin de Zabbix (qui remplace le mot de passe d'usine) et les 2 mots de passe SNMPv3.
 - **Pourquoi :** le dépôt est partagé sur GitHub ; sans chiffrement, n'importe qui lirait les mots de passe.
 - Le mot de passe du Vault n'est **jamais** dans le dépôt : il est demandé au lancement.
-- À terme, le Vault contiendra aussi le mot de passe de la base et celui de l'admin Zabbix.
+- Les tâches qui manipulent ces secrets ont `no_log: true` : ils n'apparaissent pas à l'écran.
 
 Ce qu'on voit dans le fichier :
 ```
@@ -258,7 +273,7 @@ Au 2e lancement : **`changed=0`**, rien ne bouge.
 | **Proxy HTTPS** | Une seule porte d'entrée sécurisée ; Zabbix reste caché |
 | **Paquets officiels Ubuntu** | Zabbix 7.0 LTS (support long), pas de dépôt externe à maintenir |
 
-### Valeurs de la supervision (à venir)
+### Valeurs de la supervision 
 
 | Valeur | Pourquoi |
 |--------|----------|
@@ -282,17 +297,20 @@ Au 2e lancement : **`changed=0`**, rien ne bouge.
 ├── site.yml                  # lance les étapes dans l'ordre
 ├── 01_bootstrap.yml          # étape 1 : préparation des machines
 ├── 02_routeurs.yml           # étape 2 : routeurs
-├── 03_tests.yml              # étape 3 : tests
+├── 03_supervision.yml        # étape 3 : base + Zabbix
+├── 04_config_zabbix.yml      # étape 4 : configuration par l'API
+├── 05_proxy.yml              # étape 5 : proxy HTTPS
+├── 06_tests.yml              # étape 6 : tests
 ├── inventory/hosts.ini       # liste des machines par groupe
 ├── group_vars/               # variables par groupe (+ vault.yml chiffré)
 ├── host_vars/                # variables par routeur
-└── roles/                    # un dossier par service : common, frr, snmpd
+└── roles/                    # un dossier par service (8 rôles)
 ```
 
 - Les étapes à la racine, un dossier par rôle, **les variables séparées des mots de passe**.
 - Le code est **vérifié par ansible-lint** (outil de contrôle qualité) : 0 erreur.
 - Les fichiers sensibles (clés, mot de passe du Vault) sont exclus du dépôt (`.gitignore`).
-- Deux branches : `main` (version stable présentée) et `dev` (supervision en cours).
+- Branche `main` : version complète et testée.
 
 **Démarche :**
 
@@ -316,20 +334,32 @@ Au 2e lancement : **`changed=0`**, rien ne bouge.
 
 **Limites actuelles :**
 
+- PHP 8.5 (Ubuntu 26.04) est plus récent que Zabbix 7.0 : un avertissement « deprecated » sans gravité s'affiche sur le tableau de bord.
+
 - Après un redémarrage de la VM, il faut relancer le script puis le déploiement.
 - Un seul exemplaire de chaque service : pas de secours en cas de panne.
 - Les routeurs ont des droits élevés.
-- La base n'aura pas de volume : ses données seraient perdues si on supprime le conteneur.
-- Le certificat HTTPS sera auto-signé : le navigateur affichera un avertissement.
+- La base n'a pas de volume : ses données seraient perdues si on supprime le conteneur.
+- Le certificat HTTPS est auto-signé : le navigateur affiche un avertissement.
 
 ---
 
-## 8. Démonstration prévue (14 décembre)
+## 8. Démonstration
 
 1. **Déployer** : une seule commande installe tout sur des conteneurs vides, puis les tests confirment.
 2. **Casser** : on coupe l'interface d'un routeur. Zabbix ne le joint plus et affiche « routeur injoignable » en ~30 s.
 3. **Réparer** : on remet l'interface, l'alerte disparaît.
 4. **Idempotence** : on relance le déploiement, rien ne change (`changed=0`).
+
+Accès à Zabbix : `https://192.168.119.17/zabbix` (compte `Admin`, mot de passe dans le Vault).
+
+Coupure et réparation d'un routeur (sur la VM) :
+
+```bash
+docker exec CT-r1 ip link set eth0 down
+docker exec CT-r1 ip link set eth0 up
+docker exec CT-r1 ip route replace default via 172.20.0.254
+```
 
 ---
 
