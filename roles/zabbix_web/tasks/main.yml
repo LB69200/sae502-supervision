@@ -33,6 +33,36 @@
     mode: "0640"   # contient le mot de passe de la base
   loop: "{{ zabbix_web_conf_files }}"
 
+# Langue de l'interface : sans cette locale, Zabbix affiche des bandeaux d'erreur
+- name: Installer les locales
+  ansible.builtin.apt:
+    name: locales
+    state: present
+
+- name: Générer la locale en_US.UTF-8
+  community.general.locale_gen:
+    name: en_US.UTF-8
+    state: present
+  notify: Recharger Apache
+
+# PHP 8.5 est plus récent que Zabbix 7.0 : on masque les avertissements de dépréciation
+- name: Trouver la version de PHP installée
+  ansible.builtin.find:
+    paths: /etc/php
+    file_type: directory
+  register: php_versions
+
+- name: Réglages PHP pour Zabbix
+  ansible.builtin.copy:
+    dest: "{{ php_versions.files | map(attribute='path') | sort | last }}/apache2/conf.d/99-zabbix.ini"
+    content: |
+      ; Géré par Ansible
+      error_reporting = E_ALL & ~E_DEPRECATED
+      display_errors = Off
+      date.timezone = Europe/Paris
+    mode: "0644"
+  notify: Recharger Apache
+
 # Pas de systemd : apache2ctl démarre Apache directement
 - name: Vérifier si Apache tourne
   ansible.builtin.command: pgrep -x apache2

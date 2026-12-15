@@ -4,3 +4,4 @@ collections:
   - name: ansible.posix         # authorized_key
   - name: community.postgresql  # utilisateur, base et pg_hba PostgreSQL
   - name: community.crypto      # clé privée, CSR et certificat du proxy
+  - name: community.general     # locale de l'interface Zabbix

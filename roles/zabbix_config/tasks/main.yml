@@ -94,6 +94,21 @@
   ansible.builtin.set_fact:
     zbx_groupid: "{{ zbx_api.json.result[0].groupid }}"
 
+# ---------- Hôte de démo créé par Zabbix ----------
+# "Zabbix server" attend un agent qu'on n'installe pas : on le désactive
+- name: Chercher l'hôte par défaut "Zabbix server"
+  ansible.builtin.include_tasks: api_call.yml
+  vars:
+    zbx_method: host.get
+    zbx_params: {filter: {host: ["Zabbix server"]}, output: [hostid, status]}
+
+- name: Désactiver l'hôte par défaut
+  ansible.builtin.include_tasks: api_call.yml
+  vars:
+    zbx_method: host.update
+    zbx_params: {hostid: "{{ zbx_api.json.result[0].hostid }}", status: 1}
+  when: zbx_api.json.result | length > 0 and zbx_api.json.result[0].status == "0"
+
 # ---------- Routeurs : hôte, éléments, déclencheurs ----------
 - name: Déclarer chaque routeur dans Zabbix
   ansible.builtin.include_tasks: routeur.yml
