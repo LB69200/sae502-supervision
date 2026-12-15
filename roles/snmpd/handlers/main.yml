@@ -1,6 +1,4 @@
 ---
 - name: Redémarrer snmpd
-  ansible.builtin.service:
-    name: snmpd
-    state: restarted
-    use: service
+  ansible.builtin.shell: service snmpd restart > /dev/null 2>&1  # noqa: command-instead-of-module (pas de systemd)
+  changed_when: true

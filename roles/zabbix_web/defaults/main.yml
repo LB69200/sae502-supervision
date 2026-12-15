@@ -1,0 +1,3 @@
+---
+zabbix_web_conf_file: /usr/share/zabbix/conf/zabbix.conf.php
+zabbix_web_server_name: SAE502

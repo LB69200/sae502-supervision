@@ -1,0 +1,4 @@
+---
+- name: Redémarrer PostgreSQL
+  ansible.builtin.shell: pg_ctlcluster {{ pg_version }} main restart > /dev/null 2>&1
+  changed_when: true

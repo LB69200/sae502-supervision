@@ -15,8 +15,14 @@
     mode: "0640"   # contient les mots de passe SNMP
   notify: Redémarrer snmpd
 
+# Pas de systemd dans les conteneurs : on regarde si snmpd tourne
+- name: Vérifier si snmpd tourne
+  ansible.builtin.command: pgrep -x snmpd
+  register: snmpd_running
+  changed_when: false
+  failed_when: false
+
 - name: Démarrer snmpd
-  ansible.builtin.service:
-    name: snmpd
-    state: started
-    use: service   # pas de systemd dans les conteneurs
+  ansible.builtin.shell: service snmpd start > /dev/null 2>&1  # noqa: command-instead-of-module (pas de systemd)
+  when: snmpd_running.rc != 0
+  changed_when: true

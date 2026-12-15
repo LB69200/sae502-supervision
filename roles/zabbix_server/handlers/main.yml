@@ -1,0 +1,4 @@
+---
+- name: Redémarrer le serveur Zabbix
+  ansible.builtin.shell: service zabbix-server restart > /dev/null 2>&1  # noqa: command-instead-of-module (pas de systemd)
+  changed_when: true

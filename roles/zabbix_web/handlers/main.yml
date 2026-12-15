@@ -1,0 +1,4 @@
+---
+- name: Recharger Apache
+  ansible.builtin.shell: apache2ctl graceful > /dev/null 2>&1
+  changed_when: true

@@ -1,0 +1,102 @@
+---
+- name: Attendre que l'API Zabbix réponde
+  ansible.builtin.uri:
+    url: "{{ zabbix_api_url }}"
+    method: POST
+    body_format: json
+    body: {jsonrpc: "2.0", method: apiinfo.version, params: {}, id: 1}
+  register: zbx_version
+  until: zbx_version.status == 200 and zbx_version.json.result is defined
+  retries: 12
+  delay: 5
+
+# ---------- Authentification ----------
+- name: Se connecter avec le mot de passe du Vault
+  ansible.builtin.uri:
+    url: "{{ zabbix_api_url }}"
+    method: POST
+    body_format: json
+    body:
+      jsonrpc: "2.0"
+      method: user.login
+      params: {username: Admin, password: "{{ zabbix_admin_password }}"}
+      id: 1
+  register: zbx_login
+  no_log: true
+
+# Premier déploiement : le mot de passe est encore celui d'usine, on le remplace
+- name: Remplacer le mot de passe d'usine du compte Admin
+  when: zbx_login.json.result is not defined
+  no_log: true
+  block:
+    - name: Se connecter avec le mot de passe d'usine
+      ansible.builtin.uri:
+        url: "{{ zabbix_api_url }}"
+        method: POST
+        body_format: json
+        body:
+          jsonrpc: "2.0"
+          method: user.login
+          params: {username: Admin, password: "{{ zabbix_default_admin_password }}"}
+          id: 1
+      register: zbx_login_default
+      failed_when: zbx_login_default.json.result is not defined
+
+    - name: Changer le mot de passe Admin
+      ansible.builtin.include_tasks: api_call.yml
+      vars:
+        zbx_token: "{{ zbx_login_default.json.result }}"
+        zbx_method: user.update
+        zbx_params:
+          userid: "1"
+          current_passwd: "{{ zabbix_default_admin_password }}"
+          passwd: "{{ zabbix_admin_password }}"
+
+    - name: Se reconnecter avec le nouveau mot de passe
+      ansible.builtin.uri:
+        url: "{{ zabbix_api_url }}"
+        method: POST
+        body_format: json
+        body:
+          jsonrpc: "2.0"
+          method: user.login
+          params: {username: Admin, password: "{{ zabbix_admin_password }}"}
+          id: 1
+      register: zbx_login_new
+      failed_when: zbx_login_new.json.result is not defined
+
+- name: Retenir le jeton d'API
+  ansible.builtin.set_fact:
+    zbx_token: "{{ zbx_login_new.json.result if zbx_login_new.json is defined else zbx_login.json.result }}"
+  no_log: true
+
+# ---------- Groupe d'hôtes ----------
+- name: Chercher le groupe d'hôtes
+  ansible.builtin.include_tasks: api_call.yml
+  vars:
+    zbx_method: hostgroup.get
+    zbx_params: {filter: {name: ["{{ zabbix_hostgroup }}"]}}
+
+- name: Créer le groupe d'hôtes s'il n'existe pas
+  ansible.builtin.include_tasks: api_call.yml
+  vars:
+    zbx_method: hostgroup.create
+    zbx_params: {name: "{{ zabbix_hostgroup }}"}
+  when: zbx_api.json.result | length == 0
+
+- name: Relire le groupe d'hôtes
+  ansible.builtin.include_tasks: api_call.yml
+  vars:
+    zbx_method: hostgroup.get
+    zbx_params: {filter: {name: ["{{ zabbix_hostgroup }}"]}}
+
+- name: Retenir l'identifiant du groupe
+  ansible.builtin.set_fact:
+    zbx_groupid: "{{ zbx_api.json.result[0].groupid }}"
+
+# ---------- Routeurs : hôte, éléments, déclencheurs ----------
+- name: Déclarer chaque routeur dans Zabbix
+  ansible.builtin.include_tasks: routeur.yml
+  loop: "{{ groups['routeurs'] }}"
+  loop_control:
+    loop_var: routeur

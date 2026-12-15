@@ -1,0 +1,4 @@
+---
+- name: Recharger nginx
+  ansible.builtin.shell: nginx -s reload > /dev/null 2>&1
+  changed_when: true
