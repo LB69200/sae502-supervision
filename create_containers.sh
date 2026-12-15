@@ -10,7 +10,7 @@ set -euo pipefail
 IMAGE="ubuntu:26.04"
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-INFRA_NET="infra_sae502"; INFRA_SUBNET="192.168.120.0/24"; INFRA_GW="192.168.120.254"
+INFRA_NET="infra_sae502"; INFRA_SUBNET="172.20.0.0/24"; INFRA_GW="172.20.0.254"
 LAN_NET="lan_sites";      LAN_SUBNET="10.10.10.0/29";     LAN_GW="10.10.10.6"
 PROXY_HTTP_PORT=80
 PROXY_HTTPS_PORT=443
@@ -18,8 +18,8 @@ PROXY_HTTPS_PORT=443
 ORDER=(CT-manager CT-db CT-zabbix CT-proxy CT-r1 CT-r2)
 NODES=(CT-db CT-zabbix CT-proxy CT-r1 CT-r2)
 declare -A IPS=(
-  [CT-manager]=192.168.120.10 [CT-db]=192.168.120.20 [CT-zabbix]=192.168.120.21
-  [CT-proxy]=192.168.120.50 [CT-r1]=192.168.120.101 [CT-r2]=192.168.120.102
+  [CT-manager]=172.20.0.10 [CT-db]=172.20.0.20 [CT-zabbix]=172.20.0.21
+  [CT-proxy]=172.20.0.50 [CT-r1]=172.20.0.101 [CT-r2]=172.20.0.102
 )
 declare -A LAN_IPS=([CT-r1]=10.10.10.1 [CT-r2]=10.10.10.2)
 

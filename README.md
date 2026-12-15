@@ -54,12 +54,12 @@
 
 | Conteneur  | IP infra_sae502 | IP lan_sites | Rôle | État |
 |------------|-----------------|--------------|------|------|
-| CT-manager | 192.168.120.10  |              | Le chef : contient Ansible et pilote tous les autres | Fait |
-| CT-r1      | 192.168.120.101 | 10.10.10.1   | Routeur du site 1 : FRR (OSPF) + SNMPv3 | Fait |
-| CT-r2      | 192.168.120.102 | 10.10.10.2   | Routeur du site 2 : FRR (OSPF) + SNMPv3 | Fait |
-| CT-db      | 192.168.120.20  |              | Base de données de Zabbix (PostgreSQL) | À venir |
-| CT-zabbix  | 192.168.120.21  |              | Outil de supervision + son interface web | À venir |
-| CT-proxy   | 192.168.120.50  |              | Porte d'entrée HTTPS, **seul conteneur accessible de l'extérieur** | À venir |
+| CT-manager | 172.20.0.10  |              | Le chef : contient Ansible et pilote tous les autres | Fait |
+| CT-r1      | 172.20.0.101 | 10.10.10.1   | Routeur du site 1 : FRR (OSPF) + SNMPv3 | Fait |
+| CT-r2      | 172.20.0.102 | 10.10.10.2   | Routeur du site 2 : FRR (OSPF) + SNMPv3 | Fait |
+| CT-db      | 172.20.0.20  |              | Base de données de Zabbix (PostgreSQL) | À venir |
+| CT-zabbix  | 172.20.0.21  |              | Outil de supervision + son interface web | À venir |
+| CT-proxy   | 172.20.0.50  |              | Porte d'entrée HTTPS, **seul conteneur accessible de l'extérieur** | À venir |
 
 ### Réseaux
 
@@ -67,12 +67,13 @@ Deux réseaux séparés, comme en entreprise (on sépare la gestion du trafic en
 
 | Réseau | Adresse | Qui est dessus | Rôle |
 |--------|---------|----------------|------|
-| `infra_sae502` | 192.168.120.0/24 (passerelle .254) | Tous les conteneurs | Administration (Ansible) et services (supervision) |
+| `infra_sae502` | 172.20.0.0/24 (passerelle .254) | Tous les conteneurs | Administration (Ansible) et services (supervision) |
 | `lan_sites` | 10.10.10.0/29 | Les 2 routeurs | Lien entre les deux sites, échange des routes OSPF |
 
 - Les routeurs ont **deux adresses** parce qu'ils sont branchés sur les deux réseaux.
 - **/29** = 8 adresses dont 6 utilisables : les 2 routeurs, la passerelle et un peu de marge. Pas de gaspillage pour un simple lien.
 - **/24** pour l'administration : de la place pour ajouter des machines.
+- **172.20.0.0/24** : plage privée choisie pour ne **jamais chevaucher** le réseau de l'IUT (192.168.112.0/20) où se trouve la VM.
 
 ### Schéma
 
@@ -156,15 +157,15 @@ Les machines sont rangées **par groupe selon leur fonction**. Chaque étape vis
 
 ```ini
 [manager]
-CT-manager ansible_host=192.168.120.10
+CT-manager ansible_host=172.20.0.10
 
 [routeurs]
-CT-r1 ansible_host=192.168.120.101
-CT-r2 ansible_host=192.168.120.102
+CT-r1 ansible_host=172.20.0.101
+CT-r2 ansible_host=172.20.0.102
 
-[db]       → CT-db      192.168.120.20
-[zabbix]   → CT-zabbix  192.168.120.21
-[proxy]    → CT-proxy   192.168.120.50
+[db]       → CT-db      172.20.0.20
+[zabbix]   → CT-zabbix  172.20.0.21
+[proxy]    → CT-proxy   172.20.0.50
 ```
 
 ### Les étapes (playbooks)
@@ -309,6 +310,7 @@ Au 2e lancement : **`changed=0`**, rien ne bouge.
 | **Ansible a besoin de SSH et de Python** sur les machines pour travailler | Un script de départ crée les conteneurs et installe ces prérequis |
 | **Les empreintes SSH** bloquaient la connexion | Elles sont enregistrées automatiquement par adresse IP, comme Ansible se connecte |
 | **FRR a besoin de modifier les routes** dans le conteneur | Droits réseau supplémentaires donnés uniquement aux routeurs |
+| **Coupures SSH de la VM** : le réseau Docker (192.168.120.0/24) était inclus dans le réseau de l'IUT où est la VM (192.168.112.0/20), la VM mélangeait les deux | Réseau Docker déplacé sur **172.20.0.0/24**, une plage privée sans rapport avec celle de l'IUT |
 
 **Limites actuelles :**
 
