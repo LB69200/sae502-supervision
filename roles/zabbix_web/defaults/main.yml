@@ -1,3 +1,6 @@
 ---
-zabbix_web_conf_file: /usr/share/zabbix/conf/zabbix.conf.php
+# Emplacements possibles du fichier de configuration du frontend
+zabbix_web_conf_files:
+  - /etc/zabbix/web/zabbix.conf.php        # paquet Ubuntu/Debian
+  - /usr/share/zabbix/conf/zabbix.conf.php # paquet officiel Zabbix
 zabbix_web_server_name: SAE502

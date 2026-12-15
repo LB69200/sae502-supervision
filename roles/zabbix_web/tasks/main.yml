@@ -16,27 +16,23 @@
     creates: /etc/apache2/conf-enabled/zabbix-frontend-php.conf
   notify: Recharger Apache
 
-# Selon le paquet, ce fichier peut être un lien vers /etc : on suit le lien
-- name: Regarder si le fichier de configuration est un lien
-  ansible.builtin.stat:
-    path: "{{ zabbix_web_conf_file }}"
-  register: zabbix_web_conf
-
-- name: Créer le dossier cible du lien si besoin
+# Le paquet Ubuntu ne lit pas la config au même endroit que le paquet officiel :
+# on la dépose aux deux emplacements possibles.
+- name: Créer les dossiers de configuration du frontend
   ansible.builtin.file:
-    path: "{{ zabbix_web_conf.stat.lnk_source | dirname }}"
+    path: "{{ item | dirname }}"
     state: directory
     mode: "0755"
-  when: zabbix_web_conf.stat.islnk | default(false)
+  loop: "{{ zabbix_web_conf_files }}"
 
 - name: Déployer la connexion du frontend à la base
   ansible.builtin.template:
     src: zabbix.conf.php.j2
-    dest: "{{ zabbix_web_conf_file }}"
-    follow: true
+    dest: "{{ item }}"
     owner: root
     group: www-data
     mode: "0640"   # contient le mot de passe de la base
+  loop: "{{ zabbix_web_conf_files }}"
 
 # Pas de systemd : apache2ctl démarre Apache directement
 - name: Vérifier si Apache tourne
