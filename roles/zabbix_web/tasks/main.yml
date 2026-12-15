@@ -16,8 +16,7 @@
     creates: /etc/apache2/conf-enabled/zabbix-frontend-php.conf
   notify: Recharger Apache
 
-# Le paquet Ubuntu ne lit pas la config au même endroit que le paquet officiel :
-# on la dépose aux deux emplacements possibles.
+# Le paquet Ubuntu ne lit pas la config au même endroit que le paquet officiel
 - name: Créer les dossiers de configuration du frontend
   ansible.builtin.file:
     path: "{{ item | dirname }}"

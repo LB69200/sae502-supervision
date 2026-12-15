@@ -1,6 +1,6 @@
 ---
-# Emplacements possibles du fichier de configuration du frontend
+# Le paquet Ubuntu lit sa configuration ici (CConfigFile::CONFIG_FILE_PATH),
+# et non dans /usr/share/zabbix/conf/ comme le paquet officiel Zabbix
 zabbix_web_conf_files:
-  - /etc/zabbix/web/zabbix.conf.php        # paquet Ubuntu/Debian
-  - /usr/share/zabbix/conf/zabbix.conf.php # paquet officiel Zabbix
+  - /etc/zabbix/zabbix.conf.php
 zabbix_web_server_name: SAE502
