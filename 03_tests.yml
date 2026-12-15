@@ -5,9 +5,13 @@
   hosts: routeurs
   gather_facts: false
   tasks:
-    - name: Lire le voisinage OSPF
+    # OSPF met ~40 s à passer en Full après un démarrage : on réessaie
+    - name: Attendre que le voisin OSPF soit en état Full
       ansible.builtin.command: vtysh -c "show ip ospf neighbor"
       register: ospf_neighbors
+      until: "'Full' in ospf_neighbors.stdout"
+      retries: 18
+      delay: 5
       changed_when: false
 
     - name: Vérifier qu'un voisin est en état Full

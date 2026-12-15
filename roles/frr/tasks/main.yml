@@ -29,7 +29,8 @@
   changed_when: false
   failed_when: false
 
+# Sortie redirigée : sinon Ansible attend les démons et reste bloqué
 - name: Démarrer FRR
-  ansible.builtin.command: /usr/lib/frr/frrinit.sh start
+  ansible.builtin.shell: /usr/lib/frr/frrinit.sh start > /dev/null 2>&1
   when: frr_running.rc != 0
   changed_when: true
