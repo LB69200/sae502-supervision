@@ -1,20 +1,28 @@
 ---
 # Déploiement complet, dans l'ordre des dépendances :
 #   ansible-playbook site.yml --ask-vault-pass
+# Déploiement ciblé (tags) :
+#   ansible-playbook site.yml --ask-vault-pass --tags proxy
 - name: 01 - Bootstrap des conteneurs
   ansible.builtin.import_playbook: 01_bootstrap.yml
+  tags: bootstrap
 
 - name: 02 - Routeurs (OSPF + SNMPv3)
   ansible.builtin.import_playbook: 02_routeurs.yml
+  tags: routeurs
 
 - name: 03 - Supervision (PostgreSQL + Zabbix)
   ansible.builtin.import_playbook: 03_supervision.yml
+  tags: supervision
 
 - name: 04 - Configuration Zabbix via l'API
   ansible.builtin.import_playbook: 04_config_zabbix.yml
+  tags: zabbix_config
 
 - name: 05 - Reverse proxy HTTPS
   ansible.builtin.import_playbook: 05_proxy.yml
+  tags: proxy
 
 - name: 06 - Tests de bon fonctionnement
   ansible.builtin.import_playbook: 06_tests.yml
+  tags: tests

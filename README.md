@@ -375,6 +375,23 @@ docker exec -it CT-manager bash
 ansible-playbook site.yml --ask-vault-pass
 ```
 
+**Déploiement ciblé** (une seule étape, grâce aux tags) :
+
+| Tag | Étape |
+|-----|-------|
+| `bootstrap` | 01 – préparation des machines |
+| `routeurs` | 02 – FRR + SNMPv3 |
+| `supervision` | 03 – PostgreSQL + Zabbix |
+| `zabbix_config` | 04 – configuration par l'API |
+| `proxy` | 05 – proxy HTTPS |
+| `tests` | 06 – tests |
+
+```bash
+ansible-playbook site.yml --ask-vault-pass --tags proxy
+```
+
+**Après un redémarrage de la VM** : `./create_containers.sh` relance les conteneurs et SSH, puis `site.yml` relance les services (ils ne démarrent pas seuls sans systemd).
+
 ---
 
 ## 10. Lexique
