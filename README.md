@@ -329,6 +329,7 @@ Au 2e lancement : **`changed=0`**, rien ne bouge.
 | **Les empreintes SSH** bloquaient la connexion | Elles sont enregistrées automatiquement par adresse IP, comme Ansible se connecte |
 | **FRR a besoin de modifier les routes** dans le conteneur | Droits réseau supplémentaires donnés uniquement aux routeurs |
 | **Le paquet Ubuntu de Zabbix** ne lit pas sa configuration web au même endroit que le paquet officiel | Chemin trouvé dans le code du paquet (`/etc/zabbix/zabbix.conf.php`) et mis en variable |
+| **Service arrêté mais vu comme « en marche »** : sans systemd, un processus tué reste en « zombie » et `pgrep` le compte encore | `pgrep -r R,S,D` : on ne compte que les processus vraiment actifs (pas les zombies) |
 | **Mot de passe Admin refusé par Zabbix** : sa politique interdit un mot de passe qui contient le nom d'utilisateur | Nouveau mot de passe conforme, stocké dans le Vault |
 | **Coupures SSH de la VM** : le réseau Docker (192.168.120.0/24) était inclus dans le réseau de l'IUT où est la VM (192.168.112.0/20), la VM mélangeait les deux | Réseau Docker déplacé sur **172.20.0.0/24**, une plage privée sans rapport avec celle de l'IUT |
 

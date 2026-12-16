@@ -27,7 +27,7 @@
       changed_when: false
 
     - name: Vérifier que snmpd tourne
-      ansible.builtin.command: pgrep -x snmpd
+      ansible.builtin.command: pgrep -x -r R,S,D snmpd
       changed_when: false
 
 - name: Test 2 - Zabbix interroge les routeurs en SNMPv3
@@ -35,7 +35,7 @@
   gather_facts: false
   tasks:
     - name: Vérifier que le serveur Zabbix tourne
-      ansible.builtin.command: pgrep -x zabbix_server
+      ansible.builtin.command: pgrep -x -r R,S,D zabbix_server
       changed_when: false
 
     - name: Lire sysUpTime de chaque routeur (authPriv SHA/AES)

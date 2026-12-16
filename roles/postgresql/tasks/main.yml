@@ -39,7 +39,7 @@
 
 # Pas de systemd : on démarre le cluster avec l'outil de PostgreSQL
 - name: Vérifier si PostgreSQL tourne
-  ansible.builtin.command: pgrep -x postgres
+  ansible.builtin.command: pgrep -x -r R,S,D postgres
   register: pg_running
   changed_when: false
   failed_when: false

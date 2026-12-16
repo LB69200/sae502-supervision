@@ -58,7 +58,7 @@
 
 # Pas de systemd dans les conteneurs : on regarde si zabbix_server tourne
 - name: Vérifier si le serveur Zabbix tourne
-  ansible.builtin.command: pgrep -x zabbix_server
+  ansible.builtin.command: pgrep -x -r R,S,D zabbix_server
   register: zabbix_running
   changed_when: false
   failed_when: false
@@ -72,7 +72,7 @@
   ansible.builtin.meta: flush_handlers
 
 - name: Vérifier que le serveur Zabbix est bien lancé
-  ansible.builtin.command: pgrep -x zabbix_server
+  ansible.builtin.command: pgrep -x -r R,S,D zabbix_server
   register: zabbix_check
   until: zabbix_check.rc == 0
   retries: 6

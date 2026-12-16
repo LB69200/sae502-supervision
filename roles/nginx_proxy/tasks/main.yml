@@ -65,7 +65,7 @@
 
 # Pas de systemd : on lance nginx directement s'il ne tourne pas
 - name: Vérifier si nginx tourne
-  ansible.builtin.command: pgrep -x nginx
+  ansible.builtin.command: pgrep -x -r R,S,D nginx
   register: nginx_running
   changed_when: false
   failed_when: false

@@ -17,7 +17,7 @@
 
 # Pas de systemd dans les conteneurs : on regarde si snmpd tourne
 - name: Vérifier si snmpd tourne
-  ansible.builtin.command: pgrep -x snmpd
+  ansible.builtin.command: pgrep -x -r R,S,D snmpd
   register: snmpd_running
   changed_when: false
   failed_when: false
