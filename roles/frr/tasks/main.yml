@@ -4,7 +4,7 @@
     name: frr
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 - name: Activer le démon OSPF
   ansible.builtin.lineinfile:

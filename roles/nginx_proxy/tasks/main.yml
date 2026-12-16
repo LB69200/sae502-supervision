@@ -6,7 +6,7 @@
       - python3-cryptography   # requise par community.crypto
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 - name: Créer le dossier des certificats
   ansible.builtin.file:

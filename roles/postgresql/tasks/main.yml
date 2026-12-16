@@ -6,7 +6,7 @@
       - python3-psycopg2   # requis par les modules community.postgresql
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 # Le numéro de version change selon Ubuntu : on le détecte au lieu de l'écrire en dur
 - name: Trouver la version de PostgreSQL installée

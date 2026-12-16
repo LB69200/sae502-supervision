@@ -8,7 +8,7 @@
       - libapache2-mod-php
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 - name: Activer la configuration Apache fournie par le paquet (/zabbix)
   ansible.builtin.command: a2enconf zabbix-frontend-php

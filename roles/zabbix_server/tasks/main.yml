@@ -8,7 +8,7 @@
       - fping               # vérifications ICMP de Zabbix
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 - name: Tester la connexion à la base et la présence du schéma
   ansible.builtin.command: >-

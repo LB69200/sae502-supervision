@@ -4,7 +4,7 @@
     name: "{{ common_packages }}"
     state: present
     update_cache: true
-    cache_valid_time: 3600
+    cache_valid_time: 86400   # liste des paquets rafraîchie une fois par jour
 
 - name: Créer le compte d'administration Ansible
   ansible.builtin.user:
